@@ -1,4 +1,4 @@
-package com.expirtion_alert.util;
+package com.expiration_alert.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -57,6 +57,17 @@ public boolean validateToken(String token){
             return false;
         }
 }
+
+
+    public boolean isAccessToken(String token) {
+        try {
+            return validateToken(token)
+                    && "access".equals(
+                    extractClaims(token).get("type", String.class));
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
 
 
     public boolean isTokenExpired(String token){

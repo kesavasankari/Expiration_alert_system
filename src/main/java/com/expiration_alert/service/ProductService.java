@@ -8,15 +8,17 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 public interface ProductService {
-    ResponseEntity<String> addProduct(ProductRequestDto product);
+    ResponseEntity<String> addProduct(ProductRequestDto product,String email);
 
-    ResponseEntity<List<ProductResponseDto>> getAllProducts();
+    ResponseEntity<List<ProductResponseDto>> getAllProducts(String email);
 
-    ResponseEntity<ProductResponseDto> getProductById(Long id);
+    ResponseEntity<ProductResponseDto> getProductById(Long id,String email);
 
-    ResponseEntity<ProductResponseDto> updateProduct(Long id, ProductRequestDto product);
+    ResponseEntity<ProductResponseDto> updateProduct(Long id, ProductRequestDto product,String email);
 
-    ResponseEntity<String> deleteProduct(Long id);
+    ResponseEntity<String> deleteProduct(Long id,String email);
 
-    ResponseEntity<List<Product>> searchProducts(String name);
+    ResponseEntity<List<ProductResponseDto>> searchProducts(String name,String email);
+
+    ResponseEntity<List<ProductResponseDto>> getProductsExpiringTomorrow();
 }

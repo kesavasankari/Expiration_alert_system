@@ -11,10 +11,10 @@ import java.time.LocalDate;
 
 public record ProductRequestDto(
 
-        @Size(min = 3,max = 50)
+        @Size(min = 3, max = 50)
         String name,
-       @Min(1)
-       @Max(999)
+        @Min(1)
+        @Max(999)
         int quantity,
         LocalDate expiry_date
 ) {
