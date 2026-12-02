@@ -2,10 +2,7 @@ package com.expiration_alert.entity;
 
 import jakarta.persistence.*;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
@@ -21,6 +18,8 @@ public class User {
     private Long id;
     private String email;
     private String password;
-    @OneToMany(fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true,mappedBy = "user")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List <Product> products;
 }

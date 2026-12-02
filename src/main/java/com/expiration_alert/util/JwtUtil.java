@@ -59,6 +59,17 @@ public boolean validateToken(String token){
 }
 
 
+    public boolean isAccessToken(String token) {
+        try {
+            return validateToken(token)
+                    && "access".equals(
+                    extractClaims(token).get("type", String.class));
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+
     public boolean isTokenExpired(String token){
         return extractClaims(token).getExpiration().before(new Date());
     }
