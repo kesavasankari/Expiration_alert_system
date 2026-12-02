@@ -3,11 +3,12 @@ package com.expiration_alert.controller;
 
 import com.expiration_alert.dto.ProductRequestDto;
 import com.expiration_alert.dto.ProductResponseDto;
-import com.expiration_alert.entity.Product;
+import com.expiration_alert.service.EmailService;
 import com.expiration_alert.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,40 +19,46 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final EmailService service;
 
 
     @PostMapping("/products")
-    public ResponseEntity<String> addProduct(@Valid @RequestBody ProductRequestDto dto){
-        return productService.addProduct(dto);
+    public ResponseEntity<String> addProduct(@Valid @RequestBody ProductRequestDto dto, Authentication authentication){
+        return productService.addProduct(dto, authentication.getName());
 
     }
     @GetMapping("/products")
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts(){
-        return productService.getAllProducts();
+    public ResponseEntity<List<ProductResponseDto>> getAllProducts(Authentication authentication){
+        return productService.getAllProducts(authentication.getName());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductResponseDto> getProductById(@PathVariable Long id){
-        return productService.getProductById(id);
+    @GetMapping("/products/{id}")
+    public ResponseEntity<ProductResponseDto> getProductById(@PathVariable Long id,Authentication authentication){
+        return productService.getProductById(id, authentication.getName());
     }
 
     @PutMapping("/products/{id}")
     public ResponseEntity<ProductResponseDto> updateProduct(
             @PathVariable Long id,
-            @Valid @RequestBody ProductRequestDto product){
-        return productService.updateProduct(id,product);
+            @Valid @RequestBody ProductRequestDto product,Authentication authentication){
+        return productService.updateProduct(id,product, authentication.getName());
 
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
-        return productService.deleteProduct(id);
+    @DeleteMapping("/products/{id}")
+    public ResponseEntity<String> deleteProduct(@PathVariable Long id,Authentication authentication) {
+        return productService.deleteProduct(id, authentication.getName());
 
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<Product>> searchProduct(@RequestParam String name){
-        return productService.searchProducts(name);
+    @GetMapping("/products/search")
+    public ResponseEntity<List<ProductResponseDto>> searchProduct(@RequestParam String name,Authentication authentication){
+        return productService.searchProducts(name,authentication.getName());
+    }
+
+    @GetMapping("/products/expiry")
+    public ResponseEntity<List<ProductResponseDto>> expiryProducts(){
+        return productService.getProductsExpiringTomorrow();
     }
 
 }

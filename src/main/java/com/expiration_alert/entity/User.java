@@ -1,15 +1,8 @@
-package com.expirtion_alert.entity;
+package com.expiration_alert.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.Length;
+
+import lombok.*;
 
 import java.util.List;
 
@@ -25,6 +18,8 @@ public class User {
     private Long id;
     private String email;
     private String password;
-    @OneToMany(fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true,mappedBy = "user")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List <Product> products;
 }

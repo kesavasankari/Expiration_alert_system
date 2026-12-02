@@ -10,6 +10,6 @@ public record ProductResponseDto(
         Long id,
         String name,
         int quantity,
-        LocalDate expiry_data
+        LocalDate expiryDate
 ) {
 }

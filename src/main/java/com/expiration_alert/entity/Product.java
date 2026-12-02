@@ -2,10 +2,7 @@ package com.expiration_alert.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.validator.constraints.Length;
@@ -24,10 +21,16 @@ public class Product {
     private Long id;
     private String name;
     private int quantity;
-    private LocalDate expiry_date;
+    private LocalDate expiryDate;
     @CreationTimestamp
     @Column(updatable = false)
     private Instant created_at;
     @UpdateTimestamp
     private Instant updated_at;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private User user;
 }
