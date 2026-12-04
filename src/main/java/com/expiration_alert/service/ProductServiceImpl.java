@@ -3,9 +3,12 @@ import com.expiration_alert.dto.ProductRequestDto;
 import com.expiration_alert.dto.ProductResponseDto;
 import com.expiration_alert.entity.Product;
 import com.expiration_alert.entity.User;
+import com.expiration_alert.exception.ProductNotFoundException;
 import com.expiration_alert.repository.ProductRepository;
 import com.expiration_alert.repository.UserRepository;
+import com.expiration_alert.util.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +35,7 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts(String email) {
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> getAllProducts(String email) {
        List<Product> products=repo.findByUser_Email(email);
 
        List<ProductResponseDto> dtoList = products.stream()
@@ -43,15 +46,31 @@ public class ProductServiceImpl implements ProductService{
                        p.getExpiryDate()
                ))
                .toList();
-       return ResponseEntity.ok(dtoList);
+        ApiResponse<List<ProductResponseDto>> response= new ApiResponse<>();
+
+        if(dtoList.isEmpty()){
+            response.setStatus(HttpStatus.NO_CONTENT.value());
+            response.setMessage("No Products Found!");
+            response.setData(dtoList);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        response.setStatus(HttpStatus.OK.value());
+        response.setMessage("Members Found");
+        response.setData(dtoList);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @Override
-    public ResponseEntity<ProductResponseDto> getProductById(Long id,String email) {
+    public ResponseEntity<ApiResponse<ProductResponseDto>> getProductById(Long id,String email) {
       Product product = repo.findByIdAndUser_Email(id,email)
-              .orElseThrow(()-> new RuntimeException("Product Unavailable "));
+              .orElseThrow(()-> new ProductNotFoundException("Product Unavailable "));
 
-       ProductResponseDto response= new ProductResponseDto(product.getId(), product.getName(), product.getQuantity(),product.getExpiryDate());
+       ProductResponseDto dto= new ProductResponseDto(product.getId(), product.getName(), product.getQuantity(),product.getExpiryDate());
+
+       ApiResponse<ProductResponseDto> response=new ApiResponse<>();
+       response.setStatus(HttpStatus.OK.value());
+       response.setMessage("Product Found with this ID: "+id);
+       response.setData(dto);
 
        return ResponseEntity.ok(response);
 
@@ -59,9 +78,9 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ResponseEntity<ProductResponseDto> updateProduct(Long id, ProductRequestDto product,String email) {
+    public ResponseEntity<ApiResponse<ProductResponseDto>> updateProduct(Long id, ProductRequestDto product, String email) {
        Product prod= repo.findByIdAndUser_Email(id,email)
-               .orElseThrow(()-> new RuntimeException("Product Unavailable With this ID: "+id));
+               .orElseThrow(()-> new ProductNotFoundException("Product Unavailable With this ID: "+id));
 
        prod.setName(product.name());
        prod.setQuantity(product.quantity());
@@ -69,7 +88,12 @@ public class ProductServiceImpl implements ProductService{
 
      Product savedProd=  repo.save(prod);
 
-     ProductResponseDto response=new ProductResponseDto(savedProd.getId(), savedProd.getName(), savedProd.getQuantity(), savedProd.getExpiryDate());
+     ProductResponseDto dto=new ProductResponseDto(savedProd.getId(), savedProd.getName(), savedProd.getQuantity(), savedProd.getExpiryDate());
+
+     ApiResponse<ProductResponseDto> response=new ApiResponse<>();
+     response.setStatus(HttpStatus.OK.value());
+     response.setMessage("Product Updated Successfully");
+     response.setData(dto);
 
      return ResponseEntity.ok(response);
 
@@ -79,7 +103,7 @@ public class ProductServiceImpl implements ProductService{
     public ResponseEntity<String> deleteProduct(Long id,String email) {
         Product exsitingProduct = repo.findByIdAndUser_Email(id,email)
                 .orElseThrow(()->
-                        new RuntimeException("product is not found "));
+                        new ProductNotFoundException("product is not found "));
 
         repo.delete(exsitingProduct);
         return ResponseEntity.ok("product deleted ");
@@ -87,28 +111,38 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ResponseEntity<List<ProductResponseDto>> searchProducts(String name,String email) {
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> searchProducts(String name, String email) {
 //        return ResponseEntity.ok( repo.findByNameContainingIgnoreCase(name));
 
         List<Product> products= repo.findByUser_EmailAndNameContainingIgnoreCase(email,name);
 
-        List<ProductResponseDto> response=products.stream().map(
+        List<ProductResponseDto> dtos=products.stream().map(
             dto->new ProductResponseDto(
                     dto.getId(), dto.getName(), dto.getQuantity(), dto.getExpiryDate()
             )
         ).toList();
 
+        ApiResponse<List<ProductResponseDto>> response= new ApiResponse<>();
+        response.setStatus(HttpStatus.OK.value());
+        response.setMessage("Found: "+name);
+        response.setData(dtos);
+
         return ResponseEntity.ok(response);
     }
 
-    public ResponseEntity<List<ProductResponseDto>> getProductsExpiringTomorrow(){
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> getProductsExpiringTomorrow(){
         LocalDate tomorrow=LocalDate.now().plusDays(1);
         List<Product> prod= repo.findByExpiryDate(tomorrow);
 
-        List<ProductResponseDto> response= prod.stream()
+        List<ProductResponseDto> dtos= prod.stream()
                 .map(dto-> new ProductResponseDto(dto.getId(), dto.getName(),dto.getQuantity(),dto.getExpiryDate())).toList();
 
-        return ResponseEntity.ok().body(response);
+        ApiResponse<List<ProductResponseDto>> response= new ApiResponse<>();
+        response.setStatus(HttpStatus.OK.value());
+        response.setMessage("Expiring Products List");
+        response.setData(dtos);
+
+        return ResponseEntity.ok(response);
     }
 }
 

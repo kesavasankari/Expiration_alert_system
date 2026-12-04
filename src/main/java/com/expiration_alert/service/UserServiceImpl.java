@@ -2,7 +2,7 @@ package com.expiration_alert.service;
 
 import com.expiration_alert.dto.UserRequest;
 import com.expiration_alert.entity.User;
-import com.expiration_alert.exception.exception.EmailAlreadyExists;
+import com.expiration_alert.exception.EmailAlreadyExistsException;
 import com.expiration_alert.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +19,7 @@ public class UserServiceImpl implements UserService {
     public String register( UserRequest request) {
 
         if(repo.existsByEmail(request.email())){
-            throw new EmailAlreadyExists("The Email Already exists");
+            throw new EmailAlreadyExistsException("The Email Already exists");
         }
 
         User user=User.builder()
