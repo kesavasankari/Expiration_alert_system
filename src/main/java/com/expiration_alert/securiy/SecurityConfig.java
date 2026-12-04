@@ -4,6 +4,7 @@ package com.expiration_alert.securiy;
 import com.expiration_alert.filter.JwtFilter;
 import com.expiration_alert.service.CustomUserDetailService;
 import com.expiration_alert.util.ApiResponse;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,7 +39,9 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/**").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/**").permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/error").permitAll().anyRequest().authenticated())
                 .exceptionHandling(ex->ex
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(401);
