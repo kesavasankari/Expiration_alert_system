@@ -5,6 +5,7 @@ import com.expiration_alert.dto.ProductRequestDto;
 import com.expiration_alert.dto.ProductResponseDto;
 import com.expiration_alert.service.EmailService;
 import com.expiration_alert.service.ProductService;
+import com.expiration_alert.util.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,17 +29,17 @@ public class ProductController {
 
     }
     @GetMapping("/products")
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts(Authentication authentication){
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> getAllProducts(Authentication authentication){
         return productService.getAllProducts(authentication.getName());
     }
 
     @GetMapping("/products/{id}")
-    public ResponseEntity<ProductResponseDto> getProductById(@PathVariable Long id,Authentication authentication){
+    public ResponseEntity<ApiResponse<ProductResponseDto>> getProductById(@PathVariable Long id,Authentication authentication){
         return productService.getProductById(id, authentication.getName());
     }
 
     @PutMapping("/products/{id}")
-    public ResponseEntity<ProductResponseDto> updateProduct(
+    public ResponseEntity<ApiResponse<ProductResponseDto>> updateProduct(
             @PathVariable Long id,
             @Valid @RequestBody ProductRequestDto product,Authentication authentication){
         return productService.updateProduct(id,product, authentication.getName());
@@ -52,12 +53,12 @@ public class ProductController {
     }
 
     @GetMapping("/products/search")
-    public ResponseEntity<List<ProductResponseDto>> searchProduct(@RequestParam String name,Authentication authentication){
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> searchProduct(@RequestParam String name, Authentication authentication){
         return productService.searchProducts(name,authentication.getName());
     }
 
     @GetMapping("/products/expiry")
-    public ResponseEntity<List<ProductResponseDto>> expiryProducts(){
+    public ResponseEntity<ApiResponse<List<ProductResponseDto>>> expiryProducts(){
         return productService.getProductsExpiringTomorrow();
     }
 
