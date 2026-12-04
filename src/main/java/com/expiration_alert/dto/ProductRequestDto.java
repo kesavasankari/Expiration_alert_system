@@ -14,7 +14,7 @@ import java.time.LocalDate;
 public record ProductRequestDto(
 
         @Size(min = 3, max = 50)
-        @Pattern(regexp = "^[a-zA-Z ]+$",message = "Only letters and spaces allowed")
+        @Pattern(regexp = "^[a-zA-Z]+(?: [a-zA-Z]+){0,2}$",message = "Only letters and spaces allowed")
         String name,
         @Min(1)
         @Max(999)
