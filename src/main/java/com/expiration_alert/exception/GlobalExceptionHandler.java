@@ -90,6 +90,16 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND,"Product is not Found!",null);
     }
 
+    @ExceptionHandler(InvalidDateException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidDate(
+            InvalidDateException ex) {
+
+        Map<String, String> response = new HashMap<>();
+        response.put("error", ex.getMessage());
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
     private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String message, Object details) {
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", Instant.now());
