@@ -31,7 +31,7 @@ public class ProductServiceImpl implements ProductService {
         LocalDate maxYear = today.plusYears(2);
 
         if (date.isBefore(today) || date.isAfter(maxYear))
-            throw new InvalidDateException("Date Cannot be in past and cannot exceed after 2 years");
+            throw new InvalidDateException("Invalid Date");
         User user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("User Not Found!"));
         Product prod = new Product();
         prod.setName(product.name());
